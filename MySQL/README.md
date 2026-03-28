@@ -589,7 +589,7 @@ INNER JOIN Customers ON Orders.CustomerID=Customers.CustomerID;
   - `RIGHT JOIN`: Returns all records from the right table, and the matched records from the left table
   - `CROSS JOIN`: Returns all records from both tables
   
-<img src="images/joins.jpg" alt="joins" width="600">
+<img src="https://i.postimg.cc/bJ6rdgGL/joins.png" alt="joins" width="600">
 
 
 ### MySQL INNER JOIN Keyword
