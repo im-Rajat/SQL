@@ -2,6 +2,8 @@
 
 The example company database used in the course: tables, foreign key relationships and data. The query topics later use these tables.
 
+Its design (ER diagram and how it maps to these tables) is in [ER Diagrams](../100-ER-Diagrams/README.md#designing-an-er-diagram-company-database).
+
 This script sets up the database schema for the company, including table definitions, foreign key relationships, and initial data seeding.
 
 ## Table Creation & Schema Setup

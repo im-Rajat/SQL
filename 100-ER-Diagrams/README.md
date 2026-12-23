@@ -159,6 +159,8 @@ flowchart TD
 
 ## Designing an ER Diagram (Company Database)
 
+This designs the [Company Database](../055-Company-Database/README.md) used in the query topics.
+
 **Goal:** Create an ER diagram based on a specific set of business requirements for a company.
 
 ### Company Data Storage Requirements

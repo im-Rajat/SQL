@@ -2,6 +2,8 @@
 
 Aggregate functions (`MIN`, `MAX`, `COUNT`, `AVG`, `SUM`) to perform calculations on data, the `GROUP BY` statement to categorize those calculations, plus `HAVING`, `CASE` and `NULL` functions.
 
+The company database examples use the tables from the [Company Database](../055-Company-Database/README.md).
+
 ## Built-in Functions
 
 - MySQL has many built-in functions: string, numeric, date, and some advanced functions.

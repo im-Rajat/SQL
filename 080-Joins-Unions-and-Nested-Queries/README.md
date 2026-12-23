@@ -2,6 +2,8 @@
 
 How to combine data from more than one table or query: joins, unions, nested queries (subqueries), `EXISTS` and `ANY`/`ALL`.
 
+The company database examples use the tables from the [Company Database](../055-Company-Database/README.md).
+
 ## Joins
 
 - Joins are used to combine rows from two or more tables based on a related column between them.

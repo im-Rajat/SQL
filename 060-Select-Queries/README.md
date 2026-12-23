@@ -2,6 +2,8 @@
 
 Fundamental SQL commands for retrieving, filtering, and sorting data from a table.
 
+The company database examples use the tables from the [Company Database](../055-Company-Database/README.md).
+
 ## SELECT
 
 - The `SELECT` statement is used to select data from a database.
