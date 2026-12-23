@@ -300,7 +300,7 @@ WHERE ProductID = ANY
     - is used with `SELECT`, `WHERE` and `HAVING` statements
 - `ALL` means that the condition will be true only if the operation is true for all values in the range.
 
-The following SQL statement lists the ProductName if `ALL` the records in the OrderDetails table has Quantity equal to 10. This will of course return `FALSE` because the Quantity column has many different values (not only the value of 10):
+The following SQL statement lists the ProductName only if `ALL` the records in the OrderDetails table with Quantity equal to 10 have that same ProductID. This will of course return `FALSE` because the rows with Quantity 10 have many different ProductID values (not only one):
 
 ```sql
 SELECT ProductName

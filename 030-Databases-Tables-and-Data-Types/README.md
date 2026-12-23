@@ -156,7 +156,7 @@ ALTER TABLE Persons AUTO_INCREMENT=100;
     - `DATE` - format YYYY-MM-DD
     - `DATETIME` - format: YYYY-MM-DD HH:MI:SS
     - `TIMESTAMP` - format: YYYY-MM-DD HH:MI:SS
-    - `YEAR` - format YYYY or YY
+    - `YEAR` - format YYYY
 - Note: The date data type are set for a column when you create a new table in your database!
 
 ```sql
@@ -187,7 +187,7 @@ SELECT * FROM Orders WHERE OrderDate='2008-11-11'
 | `MEDIUMBLOB` | For BLOBs (Binary Large OBjects). Holds up to 16,777,215 bytes of data |
 | `LONGTEXT` | Holds a string with a maximum length of 4,294,967,295 characters |
 | `LONGBLOB` | For BLOBs (Binary Large OBjects). Holds up to 4,294,967,295 bytes of data |
-| `ENUM(val1, ...)` | A string object that can have only one value, chosen from a list of possible values. You can list up to 65535 values. If a value is inserted that is not in the list, a blank value will be inserted. |
+| `ENUM(val1, ...)` | A string object that can have only one value, chosen from a list of possible values. You can list up to 65535 values. If a value is inserted that is not in the list, MySQL gives an error (strict mode, the default). In non-strict mode a blank value is inserted. |
 | `SET(val1, ...)` | A string object that can have 0 or more values, chosen from a list of possible values. You can list up to 64 values in a `SET` list |
 
 ### Numeric Data Types
@@ -200,7 +200,7 @@ SELECT * FROM Orders WHERE OrderDate='2008-11-11'
 | `BOOLEAN` | Equal to `BOOL` |
 | `SMALLINT(size)` | A small integer. Signed range is from -32768 to 32767. Unsigned range is from 0 to 65535. |
 | `MEDIUMINT(size)`| A medium integer. Signed range is from -8388608 to 8388607. Unsigned range is from 0 to 16777215. |
-| `INT(size)` | A medium integer. Signed range is from -2147483648 to 2147483647. Unsigned range is from 0 to 4294967295. |
+| `INT(size)` | A normal-size integer. Signed range is from -2147483648 to 2147483647. Unsigned range is from 0 to 4294967295. |
 | `INTEGER(size)` | Equal to `INT(size)` |
 | `BIGINT(size)` | A large integer. Signed range is from -9223372036854775808 to 9223372036854775807. |
 | `FLOAT(size, d)` | A floating point number. The total number of digits is specified in size. The number of digits after the decimal point is specified in the d parameter. |

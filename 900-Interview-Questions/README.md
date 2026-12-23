@@ -113,7 +113,14 @@ SELECT * FROM TableName
 WHERE date_col >= DATEADD(day, -7, GETDATE());
 ```
 
-**Query (PostgreSQL/MySQL):**
+**Query (MySQL):**
+
+```sql
+SELECT * FROM TableName
+WHERE date_col >= CURRENT_DATE - INTERVAL 7 DAY;
+```
+
+**Query (PostgreSQL):**
 
 ```sql
 SELECT * FROM TableName
@@ -121,7 +128,7 @@ WHERE date_col >= CURRENT_DATE - INTERVAL '7 days';
 ```
 
 **Explanation:**
-We filter records where the date column is greater than or equal to the current timestamp minus 7 days.
+We filter records where the date column is greater than or equal to the current date minus 7 days.
 
 ### 8. Write a query to count how many employees share the same salary.
 
@@ -173,7 +180,16 @@ A `LEFT JOIN` keeps all records from the left table (Products). If there is no m
 
 ### 1. Retrieve customers who made their first purchase in the last 6 months.
 
-**Query:**
+**Query (MySQL):**
+
+```sql
+SELECT customer_id
+FROM Sales
+GROUP BY customer_id
+HAVING MIN(purchase_date) >= CURDATE() - INTERVAL 6 MONTH;
+```
+
+**Query (SQL Server):**
 
 ```sql
 SELECT customer_id
@@ -208,10 +224,10 @@ While some DBs have a `PIVOT` operator, the most portable way is using `CASE` st
 ```sql
 WITH MonthlySales AS (
     SELECT 
-        FORMAT(sale_date, 'yyyy-MM') as month, 
+        DATE_FORMAT(sale_date, '%Y-%m') as month, 
         SUM(amount) as total_sales
     FROM Sales
-    GROUP BY FORMAT(sale_date, 'yyyy-MM')
+    GROUP BY DATE_FORMAT(sale_date, '%Y-%m')
 )
 SELECT 
     month,
@@ -222,11 +238,24 @@ FROM MonthlySales;
 ```
 
 **Explanation:**
-We calculate total sales per month first. Then, `LAG(total_sales)` retrieves the previous month's sales. The formula is `(Current - Previous) / Previous`.
+We calculate total sales per month first. (In SQL Server use `FORMAT(sale_date, 'yyyy-MM')` instead of `DATE_FORMAT`.) Then, `LAG(total_sales)` retrieves the previous month's sales. The formula is `(Current - Previous) / Previous`.
 
 ### 4. Find the median salary of employees in a table.
 
-**Query (PostgreSQL/SQL Server):**
+**Query (MySQL):**
+
+```sql
+SELECT AVG(salary) as median_salary
+FROM (
+    SELECT salary,
+           ROW_NUMBER() OVER (ORDER BY salary) as rn,
+           COUNT(*) OVER () as cnt
+    FROM Employees
+) t
+WHERE rn IN (FLOOR((cnt + 1) / 2), CEIL((cnt + 1) / 2));
+```
+
+**Query (SQL Server):**
 
 ```sql
 SELECT DISTINCT 
@@ -236,6 +265,7 @@ FROM Employees;
 
 **Explanation:**
 Calculating a true median is hard in basic SQL. `PERCENTILE_CONT(0.5)` is a window function specifically designed to find the value at the 50th percentile.
+MySQL has no `PERCENTILE_CONT`, so we number the rows by salary and take the middle row (odd count) or the average of the 2 middle rows (even count).
 
 ### 5. Fetch all users who logged in consecutively for 3 days or more.
 
@@ -246,25 +276,42 @@ WITH DatedLogins AS (
     SELECT DISTINCT user_id, login_date 
     FROM Logins
 ),
-Groups AS (
+NumberedLogins AS (
     SELECT 
         user_id, 
         login_date, 
-        DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date), login_date) as grp
+        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) as rn
     FROM DatedLogins
+),
+LoginGroups AS (
+    SELECT 
+        user_id, 
+        DATE_SUB(login_date, INTERVAL rn DAY) as grp
+    FROM NumberedLogins
 )
-SELECT user_id 
-FROM Groups
+SELECT DISTINCT user_id 
+FROM LoginGroups
 GROUP BY user_id, grp
 HAVING COUNT(*) >= 3;
 ```
 
 **Explanation:**
-This is a "Gaps and Islands" problem. By subtracting the `ROW_NUMBER` (in days) from the actual date, consecutive dates result in the same constant date value (`grp`). Grouping by this calculated value allows us to count the size of the consecutive "island".
+This is a "Gaps and Islands" problem. By subtracting the `ROW_NUMBER` (in days) from the actual date, consecutive dates result in the same constant date value (`grp`). Grouping by this calculated value allows us to count the size of the consecutive "island". `DISTINCT` shows a user only once, even if they have more than one streak. (`GROUPS` is a reserved word in MySQL 8, so the CTE is called `LoginGroups`. In SQL Server, `grp` is `DATEADD(day, -ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date), login_date)`.)
 
 ### 6. Write a query to delete duplicate rows while keeping one occurrence.
 
-**Query:**
+**Query (MySQL):**
+
+```sql
+DELETE u1
+FROM Users u1
+JOIN Users u2
+  ON u1.name = u2.name
+ AND u1.email = u2.email
+ AND u1.id > u2.id;
+```
+
+**Query (SQL Server):**
 
 ```sql
 WITH CTE AS (
@@ -277,6 +324,7 @@ DELETE FROM CTE WHERE rn > 1;
 
 **Explanation:**
 We assign a row number to duplicates (partitioning by the columns that define uniqueness). The first occurrence gets `1`, others get `2, 3...`. We delete any row where the number is greater than 1.
+In MySQL we can't delete from a CTE, so we join the table with itself and delete every row that has a duplicate with a smaller `id` (the smallest `id` is kept).
 
 ### 7. Create a query to calculate the ratio of sales between two categories.
 
@@ -347,8 +395,19 @@ FROM STRING_SPLIT('Apple,Banana,Orange', ',');
 SELECT unnest(string_to_array('Apple,Banana,Orange', ','));
 ```
 
+**Query (MySQL 8):**
+
+```sql
+SELECT j.item
+FROM JSON_TABLE(
+    CONCAT('["', REPLACE('Apple,Banana,Orange', ',', '","'), '"]'),
+    '$[*]' COLUMNS (item VARCHAR(50) PATH '$')
+) AS j;
+```
+
 **Explanation:**
 Modern SQL dialects provide built-in functions (`STRING_SPLIT` or `unnest`) to transform a delimited string into a table of rows.
+MySQL has no split function, so we turn the string into a JSON array (`["Apple","Banana","Orange"]`) and `JSON_TABLE` turns the array into rows.
 
 ---
 
@@ -363,12 +422,12 @@ SELECT
     region,
     product_name,
     sales,
-    DENSE_RANK() OVER (PARTITION BY region ORDER BY sales DESC) as rank
+    DENSE_RANK() OVER (PARTITION BY region ORDER BY sales DESC) as sales_rank
 FROM ProductSales;
 ```
 
 **Explanation:**
-`DENSE_RANK()` assigns a rank within each `PARTITION` (Region). We order by sales descending to give the highest sales rank 1.
+`DENSE_RANK()` assigns a rank within each `PARTITION` (Region). We order by sales descending to give the highest sales rank 1. (`rank` is a reserved word in MySQL 8, so the column is called `sales_rank`.)
 
 ### 2. Fetch all employees whose salaries fall within the top 10% of their department.
 
@@ -392,12 +451,12 @@ WHERE pct >= 0.9;
 
 ```sql
 SELECT * FROM Orders
-WHERE DATEPART(hour, order_time) >= 9 
-  AND DATEPART(hour, order_time) < 18;
+WHERE HOUR(order_time) >= 9 
+  AND HOUR(order_time) < 18;
 ```
 
 **Explanation:**
-We extract the hour part of the timestamp. This assumes "6 PM" means up to 17:59:59. If 18:00 is inclusive, change `< 18` to `<= 18`.
+We extract the hour part of the timestamp (in SQL Server use `DATEPART(hour, order_time)`). This assumes "6 PM" means up to 17:59:59. If 18:00 is inclusive, use `TIME(order_time) BETWEEN '09:00:00' AND '18:00:00'` (changing `< 18` to `<= 18` would also include 18:01 to 18:59).
 
 ### 4. Write a query to get the count of users active on both weekdays and weekends.
 
@@ -407,12 +466,12 @@ We extract the hour part of the timestamp. This assumes "6 PM" means up to 17:59
 SELECT user_id
 FROM Activity
 GROUP BY user_id
-HAVING COUNT(DISTINCT CASE WHEN DATEPART(dw, activity_date) IN (1, 7) THEN 1 END) > 0 -- Has Weekend
-   AND COUNT(DISTINCT CASE WHEN DATEPART(dw, activity_date) NOT IN (1, 7) THEN 1 END) > 0; -- Has Weekday
+HAVING COUNT(DISTINCT CASE WHEN DAYOFWEEK(activity_date) IN (1, 7) THEN 1 END) > 0 -- Has Weekend
+   AND COUNT(DISTINCT CASE WHEN DAYOFWEEK(activity_date) NOT IN (1, 7) THEN 1 END) > 0; -- Has Weekday
 ```
 
 **Explanation:**
-We group by user and check two conditions in the `HAVING` clause. We use conditional counting to ensure the user has at least one record where the day is Sat/Sun (weekend) AND at least one record where it is Mon-Fri. (Note: Day numbers vary by dialect; 1=Sunday, 7=Saturday in standard SQL Server).
+We group by user and check two conditions in the `HAVING` clause. We use conditional counting to ensure the user has at least one record where the day is Sat/Sun (weekend) AND at least one record where it is Mon-Fri. (Note: Day numbers vary by dialect; MySQL's `DAYOFWEEK()` gives 1=Sunday, 7=Saturday. In SQL Server use `DATEPART(dw, activity_date)`.)
 
 ### 5. Retrieve customers who made purchases across at least three different categories.
 

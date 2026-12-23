@@ -35,7 +35,7 @@ SELECT *
 FROM employee;
 
 -- Find all clients
--- Note: Table name matches the singular 'client' created in Lesson 12
+-- Note: Table name matches the singular 'client' created in the Company Database
 SELECT *
 FROM client;
 
@@ -525,6 +525,7 @@ FROM employee;
 
 - Single line comments start with `--`.
 - Any text between `--` and the end of the line will be ignored (will not be executed).
+- In MySQL, `--` must be followed by a space (`-- comment`). `#` also starts a single line comment.
 
 ```sql
 -- Select all:

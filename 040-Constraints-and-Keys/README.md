@@ -21,7 +21,7 @@ Rules on table columns: NOT NULL, UNIQUE, PRIMARY KEY, FOREIGN KEY (with ON DELE
   - `CHECK` - Ensures that the values in a column satisfies a specific condition
   - `DEFAULT` - Sets a default value for a column when no value is specified
   - `AUTO_INCREMENT` - Automatically generates a unique number for a new record (commonly used for Primary Keys)
-  - `CREATE INDEX` - Used to create and retrieve data from the database very quickly
+  - `CREATE INDEX` - Used to create an index, so data can be retrieved from the database very quickly
 
 ## NOT NULL Constraint
 
@@ -240,6 +240,7 @@ CREATE TABLE Persons (
     LastName varchar(255) NOT NULL,
     FirstName varchar(255),
     Age int,
+    City varchar(255),
     CHECK (Age>=18)
 );
 ```
@@ -273,7 +274,7 @@ CREATE TABLE Persons (
 CREATE TABLE Orders (
     ID int NOT NULL,
     OrderNumber int NOT NULL,
-    OrderDate date DEFAULT CURRENT_DATE()
+    OrderDate date DEFAULT (CURRENT_DATE()) -- a function as default needs brackets (MySQL 8.0.13+)
 );
 ```
 

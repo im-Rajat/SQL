@@ -333,7 +333,7 @@ flowchart TD
     Employee ---|1| Manages ---|1| Branch
     Branch ---|1| Handles ---|N| Client
     Employee ---|M| Works_With ---|N| Client
-    Supplier ---|M| Supplies ---|N| Branch
+    Supplier ---|N| Supplies ---|1| Branch
     Employee ---|1| Supervision ---|N| Employee
 
     %% Attributes (Simplified)
@@ -356,7 +356,7 @@ flowchart TD
 
 **Rule:** For each regular (strong) entity type, create a relation (table) that includes all the simple attributes of that entity.
 
-  * **Employee Table:** Created with `emp_id` (Primary Key), `first_name`, `last_name`, `birth_date`, `sex`, `salary`.
+  * **Employee Table:** Created with `emp_id` (Primary Key), `first_name`, `last_name`, `birth_day`, `sex`, `salary`.
   * **Branch Table:** Created with `branch_id` (Primary Key), `branch_name`.
   * **Client Table:** Created with `client_id` (Primary Key), `client_name`.
 
@@ -427,7 +427,7 @@ erDiagram
         int emp_id PK
         string first_name
         string last_name
-        date birth_date
+        date birth_day
         string sex
         int salary
         int super_id FK "Recursive FK"
@@ -461,7 +461,7 @@ erDiagram
 
     %% Relationships
     BRANCH ||--|{ EMPLOYEE : "employs"
-    EMPLOYEE ||--o{ BRANCH : "manages"
+    EMPLOYEE ||--o| BRANCH : "manages"
     BRANCH ||--|{ CLIENT : "handles"
     BRANCH ||--|{ BRANCH_SUPPLIER : "has"
     EMPLOYEE }|--|{ CLIENT : "works_with (sales)"
