@@ -11,16 +11,19 @@ How to design a database with ER (Entity Relationship) diagrams, and how to map 
 
 ### **Entity**
 > **Definition:** An object we want to model & store information about.
+
 * **Example:** `Student`
 * **Notation:** Represented by a **Rectangle**.
 
 ### **Attributes**
 > **Definition:** Specific pieces of information about an entity.
+
 * **Example:** `name`, `grade`, `gpa`
 * **Notation:** Represented by **Ovals** connected to the entity.
 
 ### **Primary Key**
 > **Definition:** An attribute that uniquely identifies an entry in the database table.
+
 * **Example:** `student_id`
 * **Notation:** Text is **Underlined** inside the oval.
 
@@ -28,16 +31,19 @@ How to design a database with ER (Entity Relationship) diagrams, and how to map 
 
 ### **Composite Attribute**
 > **Definition:** An attribute that can be broken up into sub-attributes.
+
 * **Example:** The attribute `name` can be broken down into `fname` (first name) and `lname` (last name).
 * **Notation:** Ovals connected to another attribute oval.
 
 ### **Multi-valued Attribute**
 > **Definition:** An attribute that can have more than one value.
+
 * **Example:** `clubs` (A student can be in many clubs).
 * **Notation:** Represented by a **Double Oval**.
 
 ### **Derived Attribute**
 > **Definition:** An attribute that can be derived from the other attributes.
+
 * **Example:** `has_honors` (Calculated based on GPA, not stored directly).
 * **Notation:** Represented by a **Dashed Oval**.
 
@@ -49,6 +55,7 @@ You can define more than one entity in the diagram.
 
 ### **The Relationship**
 > **Definition:** Defines a relationship between two entities.
+
 * **Example:** A Student **Takes** a Class.
 * **Notation:** Represented by a **Diamond** shape connecting two entities.
 
@@ -60,11 +67,13 @@ You can define more than one entity in the diagram.
 
 ### **Relationship Attribute**
 > **Definition:** An attribute specific to the relationship itself, not just one entity.
+
 * **Example:** `grade` (The grade is specific to a student taking a specific class).
 * **Notation:** Oval connected to the **Diamond**.
 
 ### **Relationship Cardinality**
 > **Definition:** The number of instances of an entity from a relation that can be associated with the relation.
+
 * **Types:**
     * **1 : 1** (One to One)
     * **1 : N** (One to Many)
@@ -74,12 +83,14 @@ You can define more than one entity in the diagram.
 
 ### **Weak Entity**
 > **Definition:** An entity that cannot be uniquely identified by its attributes alone. It depends on a strong entity (owner).
+
 * **Example:** `Exam` (might share names like "Midterm" across different classes).
 * **Notation:** Represented by a **Double Rectangle**.
 * **Partial Key:** The attribute used to identify it locally (e.g., `exam_name`) is represented by a **Dashed Underline**.
 
 ### **Identifying Relationship**
 > **Definition:** A relationship that serves to uniquely identify the weak entity.
+
 * **Example:** `Has` (Class *Has* Exam).
 * **Notation:** Represented by a **Double Diamond**.
 
