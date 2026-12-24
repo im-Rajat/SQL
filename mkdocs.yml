@@ -108,7 +108,7 @@ nav:
   - Advanced:
       - Indexes, Views & Triggers: 090-Indexes-Views-and-Triggers/README.md
       - ER Diagrams: 100-ER-Diagrams/README.md
+  - Interview Questions: 900-Interview-Questions/README.md
   - More:
-      - Interview Questions: 900-Interview-Questions/README.md
       - Archived: 000-Archived/README.md
       - SQL Course (lesson map): 000-Archived/SQL-Database-Course/README.md
