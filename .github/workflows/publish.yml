@@ -1,0 +1,64 @@
+name: publish
+# Runs every time something is pushed to main
+on:
+  push:
+    branches:
+      - main 
+
+# Strict permissions required for artifact deployment
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Prevents multiple pipelines from trying to deploy at the exact same time
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Download the repo onto the build machine
+      - uses: actions/checkout@v4
+      
+      # Install Python (Zensical is installed with pip)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.x
+          
+      # No build cache: Zensical's docs say not to use one in CI yet
+      # Zensical is still before 1.0, so it is capped to the tested 0.1.x versions
+      - run: pip install "zensical<0.2"
+      
+      # Copy the notes into docs/ so the repo's top folder stays clean.
+      # OneNote notebooks stay in the repo but are not published on the website.
+      - name: Hack to fix the folder structure dynamically
+        run: |
+          mkdir docs
+          rsync -av --exclude='docs' --exclude='.git' --exclude='.github' --exclude='mkdocs.yml' \
+            --exclude='*.one' \
+            ./ docs/
+          
+      # Build the static HTML files into the default 'site/' folder (Zensical reads mkdocs.yml).
+      # --clean starts from an empty cache; --strict stops the build if a link or image is broken.
+      - run: zensical build --clean --strict
+      
+      # Package the 'site/' folder into an artifact
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  # Publish the built site to GitHub Pages (im-rajat.github.io/SQL)
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
